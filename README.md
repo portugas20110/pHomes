@@ -2,7 +2,7 @@
 
 **Plugin pago.** O código aqui está disponível apenas para visualização. Não é fornecido `.jar`, nem arquivos de build (pom.xml, scripts, dependências). Não é permitido compilar, usar, redistribuir ou modificar este plugin sem adquirir a licença.
 
-**Compre:** https://egocraft1.centralcart.ai/
+**Compre:** adicionando no discord
 
 ---
 
