@@ -1,0 +1,51 @@
+name: pHomes
+version: 1.0.0
+main: phomes.PHomes
+api-version: '1.21'
+authors:
+  - pHomes
+description: Painel de casas clean, nome pelo chat, limites por grupo e importacao do EssentialsX.
+softdepend:
+  - LuckPerms
+  - Essentials
+  - EssentialsX
+commands:
+  home:
+    description: Abre o painel de casas ou teleporta para uma casa.
+    aliases:
+      - casa
+    usage: /home [nome]
+  sethome:
+    description: Cria uma casa. Sem nome, pergunta no chat.
+    aliases:
+      - setcasa
+    usage: /sethome [nome]
+  delhome:
+    description: Remove uma casa.
+    aliases:
+      - delcasa
+      - deletehome
+    usage: /delhome [nome]
+  homes:
+    description: Abre o painel de casas.
+    aliases:
+      - casalist
+    usage: /homes
+  phomes:
+    description: Comandos administrativos do pHomes.
+    aliases:
+      - phomesadmin
+    usage: /phomes recarregar
+  homelimite:
+    description: Adiciona casas extras a um jogador (usado pela loja).
+    aliases:
+      - homelimit
+    usage: /homelimite <jogador> <quantidade>
+    permission: phomes.admin
+permissions:
+  phomes.use:
+    description: Permite usar o painel de casas.
+    default: true
+  phomes.admin:
+    description: Permite recarregar e importar casas.
+    default: op

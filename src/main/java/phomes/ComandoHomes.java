@@ -1,0 +1,374 @@
+package phomes;
+
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.Sound;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+public class ComandoHomes implements CommandExecutor, TabCompleter {
+
+    private final PHomes plugin;
+
+    public ComandoHomes(PHomes plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        return executar(sender, command.getName().toLowerCase(Locale.ROOT), args);
+    }
+
+    public boolean executar(CommandSender sender, String comando, String[] args) {
+        if (!(sender instanceof Player)) {
+            if (comando.equals("homelimite") && sender.hasPermission("phomes.admin")) {
+                executarHomelimite(sender, args);
+                return true;
+            }
+            if ((comando.equals("phomes") || comando.equals("phomesadmin"))
+                    && args.length > 0
+                    && (args[0].equalsIgnoreCase("adicionar") || args[0].equalsIgnoreCase("remover"))
+                    && sender.hasPermission("phomes.admin")) {
+                alterarBonus(sender, args, args[0].equalsIgnoreCase("remover"));
+                return true;
+            }
+            plugin.getConfiguracao().enviar(sender, "jogador");
+            return true;
+        }
+        Player jogador = (Player) sender;
+        if (!jogador.hasPermission("phomes.use")) {
+            plugin.getConfiguracao().enviar(jogador, "sem-permissao");
+            return true;
+        }
+        switch (comando) {
+            case "home":
+            case "casa":
+                ir(jogador, args);
+                break;
+            case "homes":
+            case "casalist":
+                abrir(jogador, args);
+                break;
+            case "sethome":
+            case "setcasa":
+                criar(jogador, args);
+                break;
+            case "delhome":
+            case "delcasa":
+            case "deletehome":
+                remover(jogador, args);
+                break;
+            case "phomes":
+            case "phomesadmin":
+                administrar(jogador, args);
+                break;
+            case "homelimite":
+            case "homelimit":
+                executarHomelimite(jogador, args);
+                break;
+            default:
+                ajuda(jogador);
+                break;
+        }
+        return true;
+    }
+
+    private void ir(Player jogador, String[] args) {
+        if (args.length == 0) {
+            new MenuHomes(plugin, jogador).abrir();
+            return;
+        }
+        String nome = String.join(" ", args);
+        UUID uuid = jogador.getUniqueId();
+        Home casa = plugin.getHomes().buscar(uuid, nome);
+        if (casa == null) {
+            Integer indice = indice(nome);
+            if (indice != null) {
+                casa = plugin.getHomes().buscar(uuid, indice);
+            }
+        }
+        if (casa == null) {
+            erro(jogador, "home-inexistente", "%nome%", nome);
+            return;
+        }
+        Teleporte.para(plugin, jogador, casa);
+    }
+
+    private void abrir(Player jogador, String[] args) {
+        int pagina = 0;
+        if (args.length > 0) {
+            Integer indice = indice(args[0]);
+            if (indice != null) {
+                pagina = indice;
+            }
+        }
+        new MenuHomes(plugin, jogador, pagina, false).abrir();
+    }
+
+    private void criar(Player jogador, String[] args) {
+        UUID uuid = jogador.getUniqueId();
+        if (args.length == 0) {
+            int limite = plugin.getLimites().obter(jogador);
+            int indice = plugin.getHomes().proximoIndice(uuid, limite);
+            if (indice < 0) {
+                erro(jogador, "limite-atingido", "%limite%", String.valueOf(limite));
+                return;
+            }
+            plugin.getNomes().pedir(jogador, indice, 0, false, null);
+            return;
+        }
+        String nome = String.join(" ", args).replace("%", "").trim();
+        if (nome.isEmpty() || nome.length() > 32) {
+            erro(jogador, "nome-invalido");
+            return;
+        }
+        if (plugin.getHomes().buscar(uuid, nome) != null) {
+            erro(jogador, "nome-duplicado", "%nome%", nome);
+            return;
+        }
+        int limite = plugin.getLimites().obter(jogador);
+        int indice = plugin.getHomes().proximoIndice(uuid, limite);
+        if (indice < 0) {
+            erro(jogador, "limite-atingido", "%limite%", String.valueOf(limite));
+            return;
+        }
+        Home casa = new Home(nome, indice, jogador.getLocation());
+        plugin.getHomes().definir(uuid, casa);
+        plugin.getEssentials().sincronizarDefinir(uuid, nome, casa.getLocal());
+        plugin.getConfiguracao().enviar(jogador, "home-definida", "%nome%", nome,
+                "%numero%", String.valueOf(indice + 1));
+        Texto.som(jogador, Sound.ENTITY_PLAYER_LEVELUP, 0.5F, 1.4F);
+        new MenuHomes(plugin, jogador).abrir();
+    }
+
+    private void remover(Player jogador, String[] args) {
+        UUID uuid = jogador.getUniqueId();
+        if (args.length == 0) {
+            new MenuHomes(plugin, jogador, true).abrir();
+            plugin.getConfiguracao().enviar(jogador, "modo-excluir");
+            return;
+        }
+        String nome = String.join(" ", args);
+        Home casa = plugin.getHomes().buscar(uuid, nome);
+        if (casa == null) {
+            Integer indice = indice(nome);
+            if (indice != null) {
+                casa = plugin.getHomes().buscar(uuid, indice);
+            }
+        }
+        if (casa == null) {
+            erro(jogador, "home-inexistente", "%nome%", nome);
+            return;
+        }
+        plugin.getHomes().remover(uuid, casa.getNome());
+        plugin.getEssentials().sincronizarRemover(uuid, casa.getNome());
+        plugin.getConfiguracao().enviar(jogador, "home-deletada", "%nome%", casa.getNome());
+        Texto.som(jogador, Sound.ENTITY_VILLAGER_NO, 0.6F, 1.0F);
+    }
+
+    private void administrar(Player jogador, String[] args) {
+        if (!jogador.hasPermission("phomes.admin")) {
+            plugin.getConfiguracao().enviar(jogador, "sem-permissao");
+            return;
+        }
+        if (args.length == 0) {
+            ajudaAdmin(jogador);
+            return;
+        }
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "recarregar":
+                plugin.recarregar();
+                plugin.getConfiguracao().enviar(jogador, "recarregado");
+                break;
+            case "importar":
+                int quantidade = plugin.getEssentials().importar(jogador.getUniqueId());
+                String chave = quantidade > 0 ? "importadas" : "nenhuma-importada";
+                plugin.getConfiguracao().enviar(jogador, chave, "%quantidade%", String.valueOf(quantidade));
+                break;
+            case "abrir":
+                new MenuHomes(plugin, jogador).abrir();
+                break;
+            case "admin":
+                abrirPainelAdmin(jogador, args);
+                break;
+            case "adicionar":
+            case "remover":
+                alterarBonus(jogador, args, args[0].equalsIgnoreCase("remover"));
+                break;
+            default:
+                ajudaAdmin(jogador);
+                break;
+        }
+    }
+
+    private void executarHomelimite(CommandSender administrador, String[] args) {
+        String[] adaptados = new String[args.length + 1];
+        adaptados[0] = "adicionar";
+        System.arraycopy(args, 0, adaptados, 1, args.length);
+        alterarBonus(administrador, adaptados, false);
+    }
+
+    private void abrirPainelAdmin(Player administrador, String[] args) {
+        if (args.length != 2) {
+            ajudaAdmin(administrador);
+            return;
+        }
+        Player alvo = Bukkit.getPlayerExact(args[1]);
+        if (alvo == null) {
+            plugin.getConfiguracao().enviar(administrador, "jogador-inexistente");
+            return;
+        }
+        new MenuAdminHomes(plugin, administrador, alvo, 0).abrir();
+    }
+
+    private void alterarBonus(CommandSender administrador, String[] args, boolean remover) {
+        Configuracao config = plugin.getConfiguracao();
+        if (args.length < 2 || args.length > 3) {
+            ajudaAdmin(administrador);
+            return;
+        }
+        String nome = args.length == 3 ? args[1]
+                : (administrador instanceof Player ? administrador.getName() : "");
+        String textoQuantidade = args.length == 3 ? args[2] : args[1];
+        int quantidade;
+        try {
+            quantidade = Integer.parseInt(textoQuantidade);
+        } catch (NumberFormatException erro) {
+            config.enviar(administrador, "quantidade-invalida");
+            return;
+        }
+        if (quantidade <= 0) {
+            config.enviar(administrador, "quantidade-invalida");
+            return;
+        }
+        UUID uuid = null;
+        try {
+            uuid = UUID.fromString(nome);
+        } catch (IllegalArgumentException ignorado) {
+
+        }
+        OfflinePlayer alvo = uuid == null ? Bukkit.getOfflinePlayer(nome) : Bukkit.getOfflinePlayer(uuid);
+        String nomeAlvo = alvo.getName();
+        if (nomeAlvo == null) {
+            config.enviar(administrador, "jogador-inexistente");
+            return;
+        }
+        plugin.getBonus().adicionar(alvo.getUniqueId(), remover ? -quantidade : quantidade);
+        int bonus = plugin.getBonus().obter(alvo.getUniqueId());
+        Player online = alvo.getPlayer();
+        if (online != null && online.isOnline()) {
+            config.enviar(administrador, remover ? "bonus-removido" : "bonus-adicionado",
+                    "%jogador%", nomeAlvo,
+                    "%quantidade%", String.valueOf(quantidade),
+                    "%limite%", String.valueOf(plugin.getLimites().obter(online)),
+                    "%bonus%", String.valueOf(bonus));
+        } else {
+            config.enviar(administrador, remover ? "bonus-removido-offline" : "bonus-adicionado-offline",
+                    "%jogador%", nomeAlvo,
+                    "%quantidade%", String.valueOf(quantidade),
+                    "%bonus%", String.valueOf(bonus));
+        }
+    }
+
+    private void ajuda(Player jogador) {
+        Configuracao config = plugin.getConfiguracao();
+        for (String linha : config.lista("mensagens.ajuda")) {
+            jogador.sendMessage(Texto.links(Texto.cor(config.texto("prefixo") + linha)));
+        }
+    }
+
+    private void ajudaAdmin(CommandSender jogador) {
+        Configuracao config = plugin.getConfiguracao();
+        for (String linha : config.lista("mensagens.ajuda-admin")) {
+            jogador.sendMessage(Texto.links(Texto.cor(config.texto("prefixo") + linha)));
+        }
+    }
+
+    private void erro(Player jogador, String chave, String... pares) {
+        plugin.getConfiguracao().enviar(jogador, chave, pares);
+        Texto.som(jogador, Sound.ENTITY_VILLAGER_NO, 0.6F, 1.0F);
+    }
+
+    private Integer indice(String texto) {
+        try {
+            int valor = Integer.parseInt(texto.trim());
+            return valor >= 1 ? valor - 1 : null;
+        } catch (NumberFormatException erro) {
+            return null;
+        }
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        List<String> sugestoes = new ArrayList<>();
+        if (!(sender instanceof Player)) {
+            return sugestoes;
+        }
+        Player jogador = (Player) sender;
+        String nomeComando = command.getName().toLowerCase(Locale.ROOT);
+        String filtro = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
+        if (nomeComando.equals("home") || nomeComando.equals("casa")
+                || nomeComando.equals("delhome") || nomeComando.equals("delcasa")
+                || nomeComando.equals("deletehome")) {
+            for (Home casa : plugin.getHomes().casas(jogador.getUniqueId())) {
+                if (casa.getNome().toLowerCase(Locale.ROOT).startsWith(filtro)) {
+                    sugestoes.add(casa.getNome());
+                }
+            }
+            adicionarNumeros(sugestoes, plugin.getLimites().obter(jogador), filtro);
+        } else if (nomeComando.equals("homes") || nomeComando.equals("casalist")) {
+            int paginas = Math.max(1, (plugin.getConfiguracao().limiteMaximo() + 9) / 10);
+            adicionarNumeros(sugestoes, paginas, filtro);
+        } else if (nomeComando.equals("phomes") || nomeComando.equals("phomesadmin")) {
+            if (args.length <= 1) {
+                for (String opcao : List.of("recarregar", "importar", "abrir", "admin", "adicionar", "remover", "ajuda")) {
+                    if (opcao.startsWith(filtro)) {
+                        sugestoes.add(opcao);
+                    }
+                }
+            } else {
+                String sub = args[0].toLowerCase(Locale.ROOT);
+                if (sub.equals("adicionar") || sub.equals("remover") || sub.equals("admin")) {
+                    if (args.length == 2) {
+                        for (Player online : plugin.getServer().getOnlinePlayers()) {
+                            if (online.getName().toLowerCase(Locale.ROOT).startsWith(filtro)) {
+                                sugestoes.add(online.getName());
+                            }
+                        }
+                    } else if (args.length == 3) {
+                        adicionarNumeros(sugestoes, Math.max(30, plugin.getConfiguracao().limiteMaximo()), filtro);
+                    }
+                }
+            }
+        } else if (nomeComando.equals("homelimite") || nomeComando.equals("homelimit")) {
+            if (args.length == 1) {
+                for (Player online : plugin.getServer().getOnlinePlayers()) {
+                    if (online.getName().toLowerCase(Locale.ROOT).startsWith(filtro)) {
+                        sugestoes.add(online.getName());
+                    }
+                }
+            } else if (args.length == 2) {
+                adicionarNumeros(sugestoes, Math.max(30, plugin.getConfiguracao().limiteMaximo()), filtro);
+            }
+        }
+        return sugestoes;
+    }
+
+    private void adicionarNumeros(List<String> sugestoes, int maximo, String filtro) {
+        for (int numero = 1; numero <= maximo; numero++) {
+            String texto = String.valueOf(numero);
+            if (texto.startsWith(filtro) && !sugestoes.contains(texto)) {
+                sugestoes.add(texto);
+            }
+        }
+    }
+}
+

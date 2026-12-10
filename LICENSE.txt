@@ -1,0 +1,17 @@
+pHomes - Sistema de Casas
+
+Copyright (c) 2026 portugas20110
+
+PLUGIN PAGO / COMMERCIAL SOFTWARE
+
+Este repositorio contem codigo-fonte apenas para VISUALIZACAO e avaliacao.
+
+NAO e permitido, sem compra de licenca:
+- compilar ou gerar arquivos .jar;
+- usar o plugin em servidor de teste ou producao;
+- modificar, redistribuir, vender ou publicar o codigo;
+- remover este aviso.
+
+A licenca de uso pode ser adquirida em: https://egocraft1.centralcart.ai/
+
+Nao ha arquivos de build (pom.xml, scripts, dependencias) nem .jar neste repositorio.

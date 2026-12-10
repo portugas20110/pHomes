@@ -1,0 +1,220 @@
+prefixo: '&8[&#FFE510p&fHomes&8] &r'
+importar-essentials: true
+sincronizar-essentials: true
+interceptar-comandos: true
+importar-todos-ao-iniciar: true
+importar-ao-entrar: true
+sobrescrever-ao-importar: false
+pasta-essentials: 'Essentials/userdata'
+comandos-protegidos:
+  - sethome
+  - setcasa
+  - delhome
+  - delcasa
+  - deletehome
+  - home
+  - homes
+  - casa
+  - casalist
+painel:
+  titulo: '&8[&#FFE510p&fHomes&8] &r'
+  admin-titulo: '&8[&#FFE510p&fHomes&8] &r&cADMIN &7• &f%jogador% &8• &7Pagina &f%pagina%&7/&f%total%'
+  modo-normal: '&7CASAS'
+  modo-excluir: '&cEXCLUIR'
+  tamanho: 54
+  slots:
+    - -1
+    - -1
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - -1
+    - -1
+  dye-slots:
+    - -1
+    - -1
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - -1
+    - -1
+  borda-material: AIR
+  fundo-material: AIR
+  info:
+    habilitado: true
+    slot: 4
+    material: BOOK
+    nome: '&#FFE510&lMAIS CASAS'
+    lore:
+      - '&l&7DESBLOQUEIE'
+      - '&7Compre &#FFE510VIP &7ou mais &#FFE510casas&7.'
+      - ''
+      - '&7Adquira mais em:'
+      - '&l&fwww.exemplo'
+  cama-vazia: LIGHT_GRAY_BED
+  cama-vazia-nome: '&7(/home) &#10FFF5&lCASA #%numero%'
+  cama-vazia-lore:
+    - '&7[ʜᴏᴍᴇꜱ]'
+    - ''
+    - '&#10FFF5Descrição:'
+    - '&#10FFF5| &7Clique aqui para definir'
+    - '&#10FFF5| &7uma nova casa onde você está!'
+    - ''
+    - '&#FFE510▷ CLIQUE PARA &#FFE510&l&nCRIAR&r&#FFE510 →'
+  cama-material: LIME_BED
+  cama-nome: '&7(/home) &a&lHOME #%numero%'
+  cama-lore:
+    - '&f%nome%'
+    - '&7[ʜᴏᴍᴇꜱ]'
+    - ''
+    - '&aDescrição:'
+    - '&a| &7Clique para teletransportar para a &ahome'
+    - ''
+    - '&#FFE510→ &#FFE510&l&nCLIQUE'
+  cama-bloqueada: RED_BED
+  cama-bloqueada-nome: '&7(/home) &#FF1010&lCASA BLOQUEADA'
+  cama-bloqueada-lore:
+    - '&7[ʜᴏᴍᴇꜱ]'
+    - ''
+    - '&#FF1010Descrição:'
+    - '&#FF1010| &7Compre o &#FF1010rank maior &7para obter mais casas'
+    - ''
+    - '&f→ Melhore seu rank em &#FFE510/site'
+  corante-vazio: GRAY_DYE
+  corante-vazio-nome: '&7(/home) &#10FFF5&lNO SET HOME'
+  corante-vazio-lore:
+    - '&7[ʜᴏᴍᴇꜱ]'
+    - ''
+    - '&#10FFF5Descrição:'
+    - '&#10FFF5| &7Clique aqui para definir'
+    - '&#10FFF5| &7uma nova casa onde você está!'
+    - ''
+    - '&#FFE510▷ CLIQUE PARA &#FFE510&l&nCRIAR&r&#FFE510 →'
+  corante-deletar: LIME_DYE
+  corante-deletar-nome: '&7(/home) &#FF1010&lDELETAR CASA #%numero%'
+  corante-deletar-lore:
+    - '&7[ʜᴏᴍᴇꜱ]'
+    - ''
+    - '&#FF1010Descrição:'
+    - '&#FF1010| &7Clique aqui para deletar esta &#FF1010home'
+    - ''
+    - '&#FFE510→ &#FFE510&l&nCLIQUE&r&#FFE510 aqui para deletar'
+  corante-bloqueado: RED_DYE
+  corante-bloqueado-nome: '&7(/home) &#FF1010&lCASA BLOQUEADA'
+  corante-bloqueado-lore:
+    - '&7[ʜᴏᴍᴇꜱ]'
+    - ''
+    - '&#FF1010Descrição:'
+    - '&#FF1010| &7Compre o &#FF1010rank maior &7para obter mais casas'
+    - ''
+    - '&f→ Melhore seu rank em &#FFE510/site'
+  confirmar:
+    titulo-criar: '&8CONFIRMAR &7• &aCriar casa &f#%numero%'
+    titulo-deletar: '&8CONFIRMAR &7• &cDeletar &f%nome%'
+    material-confirmar: EMERALD
+    nome-confirmar: '&l&aCONFIRMAR'
+    lore-confirmar:
+      - '&7Clique para continuar'
+    material-cancelar: BARRIER
+    nome-cancelar: '&l&cCANCELAR'
+    lore-cancelar:
+      - '&7Voltar ao painel'
+  renomear-clique-direito: true
+  excluir-shift-clique: true
+  botao-anterior:
+    habilitado: true
+    slot: 9
+    material: ARROW
+    nome: '&l&7ANTERIOR'
+  botao-proximo:
+    habilitado: true
+    slot: 17
+    material: ARROW
+    nome: '&l&7PRÓXIMO'
+  botao-fechar:
+    habilitado: true
+    slot: 53
+    material: BARRIER
+    nome: '&l&cFECHAR'
+limites:
+  padrao: 3
+  maximo: 30
+  grupos:
+    default: 3
+    VIP: 5
+    MVP: 8
+    ELITE: 12
+    MVPPLUS: 15
+  permissao-grupo: 'group.%grupo%'
+  permissao-quantidade: 'phomes.limite.%quantidade%'
+  vips:
+    - grupo: VIP
+      quantidade: 5
+    - grupo: MVP
+      quantidade: 8
+    - grupo: ELITE
+      quantidade: 12
+    - grupo: MVPPLUS
+      quantidade: 15
+teleporte:
+  cooldown-segundos: 3
+  contagem:
+    - '3'
+    - '2'
+    - '1'
+  som: true
+  som-contagem: true
+  titulo: true
+mensagens:
+  jogador: '&cEste comando só pode ser usado no jogo.'
+  sem-permissao: '&cVocê não tem permissão para isso.'
+  home-definida: '&a&lCASA DEFINIDA'
+  home-renomeada: '&a&lCASA RENOMEADA'
+  home-substituida: '&a&lCASA ATUALIZADA'
+  limite-atingido: '&c&lLIMITE ATINGIDO &r&8• &fCompre mais homes em &#FFE510https://egocraft1.centralcart.ai/'
+  mais-casas: '&c&lLIMITE ATINGIDO &r&8• &fCompre mais homes em &#FFE510https://egocraft1.centralcart.ai/'
+  bonus-adicionado: '&a&lCASAS ADICIONADAS &8• &f%jogador% &7agora tem &f%limite% &7casas.'
+  bonus-removido: '&c&lCASAS REMOVIDAS &8• &f%jogador% &7agora tem &f%limite% &7casas.'
+  bonus-adicionado-offline: '&a&lCASAS ADICIONADAS &8• &f%jogador% &7recebeu &f%quantidade% &7casas extras (bonus: &f%bonus%&7).'
+  bonus-removido-offline: '&c&lCASAS REMOVIDAS &8• &f%jogador% &7perdeu &f%quantidade% &7casas extras (bonus: &f%bonus%&7).'
+  admin-home-definida: '&a&lCASA CRIADA &8• &f%nome% &7para &f%jogador%&7.'
+  admin-home-deletada: '&c&lCASA DELETADA &8• &f%nome% &7de &f%jogador%&7.'
+  jogador-inexistente: '&cJogador não encontrado ou offline.'
+  quantidade-invalida: '&cQuantidade inválida.'
+  cooldown: '&cEspere &f%segundos%s &cpara usar outra casa.'
+  teleportando: '&aTeleportando para casa em &f%numero%s'
+  teleportado: '&a&lTELETRANSPORTADO&r &8• &7Você foi teletransportado para a home &f%nome%'
+  teleporte-cancelado: '&c&lTELEPORTE CANCELADO!'
+  mundo-invalido: '&cO mundo desta casa não existe mais.'
+  recarregado: '&aConfiguração recarregada.'
+  importadas: '&a%quantidade% casas importadas do EssentialsX.'
+  nenhuma-importada: '&7Nenhuma casa nova importada.'
+  modo-excluir: '&7Clique em uma casa para deletar.'
+  nome-prompt-criar: '&7Digite no chat o nome da casa &f#%numero%&7.'
+  nome-prompt-renomear: '&7Digite no chat o novo nome de &f%nome%&7.'
+  nome-cancelar: '&7Digite &fcancelar &7para cancelar.'
+  nome-cancelado: '&7Nome cancelado.'
+  nome-obrigatorio: '&cVocê precisa escolher um nome para a casa.'
+  nome-uso: '&7Use: &f/sethome [nome]'
+  nome-invalido: '&cNome inválido.'
+  nome-duplicado: '&cVocê já tem uma casa chamada &f%nome%&c.'
+  ajuda-admin:
+    - '&8pHomes &7• &f/phomes recarregar &8- recarrega o yml'
+    - '&8pHomes &7• &f/phomes importar &8- importa casas do EssentialsX'
+    - '&8pHomes &7• &f/phomes abrir &8- abre o painel'
+    - '&8pHomes &7• &f/phomes admin <nick> &8- abre o painel de casas do jogador'
+    - '&8pHomes &7• &f/phomes adicionar [jogador] <qtd> &8- adiciona casas extras'
+    - '&8pHomes &7• &f/phomes remover [jogador] <qtd> &8- remove casas extras'
+  ajuda:
+    - '&lCASAS &7&fVocê tem uma nova casa!'
+    - '&lCASAS &7&fTeleportando para sua casa!'
+    - '&lCASAS &7&fTeleportando em 5s!'
+    - '&lCASAS &7&fTeleporte cancelado!'
+    - '&lCASAS &7&fVocê está mantendo sua casa!'
+    - '&lCASAS &7&fSua casa foi deletada!'
+  deletar-confirmar: '&c&lDELETAR &8• &f%nome% &7• confirme no painel'
+  home-deletada: '&c&lCASA DELETADA'
