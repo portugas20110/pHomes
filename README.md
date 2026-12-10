@@ -77,4 +77,4 @@ Placeholders: `%numero%`, `%nome%`, `%jogador%`, `%quantidade%`, `%limite%`, `%p
 
 ## Licença
 
-Este é um plugin **pago**. A publicação do código é apenas para visualização e avaliação. Não há jar nem build neste repositório. A compilação, o uso em servidor e a redistribuição exigem a compra da licença em https://egocraft1.centralcart.ai/.
+Este é um plugin **pago**. A publicação do código é apenas para visualização e avaliação. Não há jar nem build neste repositório. A compilação, o uso em servidor e a redistribuição exigem a compra da licença em dm
