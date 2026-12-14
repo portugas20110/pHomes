@@ -221,12 +221,44 @@ public class ComandoHomes implements CommandExecutor, TabCompleter {
             ajudaAdmin(administrador);
             return;
         }
-        Player alvo = Bukkit.getPlayerExact(args[1]);
-        if (alvo == null) {
-            plugin.getConfiguracao().enviar(administrador, "jogador-inexistente");
-            return;
+        String entrada = args[1];
+        Player online = Bukkit.getPlayerExact(entrada);
+        if (online == null) {
+            for (Player candidato : Bukkit.getOnlinePlayers()) {
+                if (candidato.getName().equalsIgnoreCase(entrada)) {
+                    online = candidato;
+                    break;
+                }
+            }
         }
-        new MenuAdminHomes(plugin, administrador, alvo, 0).abrir();
+
+        UUID uuid;
+        String nome;
+        if (online != null) {
+            uuid = online.getUniqueId();
+            nome = online.getName();
+        } else {
+            try {
+                uuid = UUID.fromString(entrada);
+                nome = uuid.toString();
+            } catch (IllegalArgumentException erro) {
+                OfflinePlayer offline = Bukkit.getOfflinePlayer(entrada);
+                uuid = offline.getUniqueId();
+                nome = offline.getName() == null ? entrada : offline.getName();
+            }
+        }
+
+        plugin.getHomes().recarregar();
+        int limite = online != null
+                ? plugin.getLimites().obter(online)
+                : Math.max(plugin.getConfiguracao().limitePadrao(),
+                        plugin.getConfiguracao().limiteMaximo());
+        int quantidade = plugin.getHomes().quantidade(uuid);
+        plugin.getConfiguracao().enviar(administrador, "admin-painel",
+                "%jogador%", nome,
+                "%quantidade%", String.valueOf(quantidade),
+                "%limite%", String.valueOf(limite));
+        new MenuAdminHomes(plugin, administrador, uuid, nome, limite, 0).abrir();
     }
 
     private void alterarBonus(CommandSender administrador, String[] args, boolean remover) {

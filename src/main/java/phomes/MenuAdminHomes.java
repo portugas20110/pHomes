@@ -12,17 +12,27 @@ public class MenuAdminHomes extends Menu {
 
     private static final int CASAS_POR_PAGINA = 10;
 
-    private final Player alvo;
+    private final UUID uuid;
+    private final String nome;
+    private final int limite;
     private final int pagina;
 
     public MenuAdminHomes(PHomes plugin, Player administrador, Player alvo, int pagina) {
+        this(plugin, administrador, alvo.getUniqueId(), alvo.getName(),
+                plugin.getLimites().obter(alvo), pagina);
+    }
+
+    public MenuAdminHomes(PHomes plugin, Player administrador, UUID uuid, String nome,
+                          int limite, int pagina) {
         super(plugin, administrador);
-        this.alvo = alvo;
+        this.uuid = uuid;
+        this.nome = nome;
+        this.limite = limite;
         this.pagina = Math.max(0, pagina);
     }
 
     private int totalPaginas() {
-        int total = Math.max(plugin.getLimites().obter(alvo), plugin.getConfiguracao().limiteMaximo());
+        int total = Math.max(limite, plugin.getConfiguracao().limiteMaximo());
         return Math.max(1, (total + CASAS_POR_PAGINA - 1) / CASAS_POR_PAGINA);
     }
 
@@ -33,13 +43,12 @@ public class MenuAdminHomes extends Menu {
     @Override
     public String titulo() {
         Configuracao config = plugin.getConfiguracao();
-        UUID uuid = alvo.getUniqueId();
         return config.texto("painel.admin-titulo",
-                "%jogador%", alvo.getName(),
+                "%jogador%", nome,
                 "%pagina%", String.valueOf(paginaAtual() + 1),
                 "%total%", String.valueOf(totalPaginas()),
                 "%quantidade%", String.valueOf(plugin.getHomes().quantidade(uuid)),
-                "%limite%", String.valueOf(plugin.getLimites().obter(alvo)));
+                "%limite%", String.valueOf(limite));
     }
 
     @Override
@@ -50,7 +59,6 @@ public class MenuAdminHomes extends Menu {
     @Override
     public void montar() {
         Configuracao config = plugin.getConfiguracao();
-        UUID uuid = alvo.getUniqueId();
         int atual = paginaAtual();
         int paginas = totalPaginas();
         int base = atual * CASAS_POR_PAGINA;
@@ -79,12 +87,12 @@ public class MenuAdminHomes extends Menu {
                         config.texto("painel.corante-deletar-nome", pares),
                         config.lista("painel.corante-deletar-lore", pares));
 
-                Runnable voltar = () -> new MenuAdminHomes(plugin, jogador, alvo, atual).abrir();
+                Runnable voltar = () -> new MenuAdminHomes(plugin, jogador, uuid, nome, limite, atual).abrir();
                 Runnable remover = () -> {
                     plugin.getHomes().remover(uuid, casa.getNome());
                     plugin.getEssentials().sincronizarRemover(uuid, casa.getNome());
                     config.enviar(jogador, "admin-home-deletada",
-                            "%nome%", casa.getNome(), "%jogador%", alvo.getName());
+                            "%nome%", casa.getNome(), "%jogador%", nome);
                     Texto.som(jogador, Sound.ENTITY_VILLAGER_NO, 0.6F, 1.0F);
                     voltar.run();
                 };
@@ -100,7 +108,7 @@ public class MenuAdminHomes extends Menu {
                 corante = Itens.criar(config.material("painel.corante-vazio"),
                         config.texto("painel.corante-vazio-nome", pares),
                         config.lista("painel.corante-vazio-lore", pares));
-                Runnable criar = () -> plugin.getNomes().pedirAdmin(jogador, uuid, indice, atual);
+                Runnable criar = () -> plugin.getNomes().pedirAdmin(jogador, uuid, nome, limite, indice, atual);
                 acaoCama = evento -> criar.run();
                 acaoCorante = evento -> criar.run();
             }
@@ -125,13 +133,13 @@ public class MenuAdminHomes extends Menu {
             botao(config.slotBotao("botao-anterior"),
                     Itens.criar(config.material("painel.botao-anterior.material"),
                             config.textoBotao("botao-anterior"), List.of()),
-                    evento -> new MenuAdminHomes(plugin, jogador, alvo, atual - 1).abrir());
+                    evento -> new MenuAdminHomes(plugin, jogador, uuid, nome, limite, atual - 1).abrir());
         }
         if (config.botaoHabilitado("botao-proximo") && atual + 1 < paginas) {
             botao(config.slotBotao("botao-proximo"),
                     Itens.criar(config.material("painel.botao-proximo.material"),
                             config.textoBotao("botao-proximo"), List.of()),
-                    evento -> new MenuAdminHomes(plugin, jogador, alvo, atual + 1).abrir());
+                    evento -> new MenuAdminHomes(plugin, jogador, uuid, nome, limite, atual + 1).abrir());
         }
         if (config.botaoHabilitado("botao-fechar")) {
             botao(config.slotBotao("botao-fechar"),

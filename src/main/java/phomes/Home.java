@@ -23,12 +23,12 @@ public class Home {
         Map<String, Object> mapa = new HashMap<>();
         mapa.put("nome", nome);
         mapa.put("indice", indice);
-        mapa.put("mundo", local.getWorld() == null ? "" : local.getWorld().getName());
-        mapa.put("x", local.getX());
-        mapa.put("y", local.getY());
-        mapa.put("z", local.getZ());
-        mapa.put("yaw", local.getYaw());
-        mapa.put("pitch", local.getPitch());
+        mapa.put("mundo", local == null || local.getWorld() == null ? "" : local.getWorld().getName());
+        mapa.put("x", local == null ? 0 : local.getX());
+        mapa.put("y", local == null ? 0 : local.getY());
+        mapa.put("z", local == null ? 0 : local.getZ());
+        mapa.put("yaw", local == null ? 0 : local.getYaw());
+        mapa.put("pitch", local == null ? 0 : local.getPitch());
         return mapa;
     }
 
@@ -38,7 +38,7 @@ public class Home {
             int indice = Integer.parseInt(String.valueOf(mapa.get("indice")));
             World mundo = Bukkit.getWorld(String.valueOf(mapa.get("mundo")));
             if (mundo == null) {
-                return null;
+                return new Home(nome, indice, null);
             }
             double x = Double.parseDouble(String.valueOf(mapa.get("x")));
             double y = Double.parseDouble(String.valueOf(mapa.get("y")));

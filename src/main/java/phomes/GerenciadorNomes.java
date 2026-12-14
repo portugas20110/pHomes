@@ -16,14 +16,19 @@ public class GerenciadorNomes {
         final boolean modoExclusao;
         final Home casa;
         final UUID alvo;
+        final String alvoNome;
+        final int alvoLimite;
         final boolean admin;
 
-        Pedido(int indice, int pagina, boolean modoExclusao, Home casa, UUID alvo, boolean admin) {
+        Pedido(int indice, int pagina, boolean modoExclusao, Home casa, UUID alvo,
+               String alvoNome, int alvoLimite, boolean admin) {
             this.indice = indice;
             this.pagina = pagina;
             this.modoExclusao = modoExclusao;
             this.casa = casa;
             this.alvo = alvo;
+            this.alvoNome = alvoNome;
+            this.alvoLimite = alvoLimite;
             this.admin = admin;
         }
     }
@@ -36,17 +41,18 @@ public class GerenciadorNomes {
     }
 
     public void pedir(Player jogador, int indice, int pagina, boolean modoExclusao, Home casa) {
-        pedir(jogador, indice, pagina, modoExclusao, casa, null, false);
+        pedir(jogador, indice, pagina, modoExclusao, casa, null, null, 0, false);
     }
 
-    public void pedirAdmin(Player administrador, UUID alvo, int indice, int pagina) {
-        pedir(administrador, indice, pagina, false, null, alvo, true);
+    public void pedirAdmin(Player administrador, UUID alvo, String nome, int limite, int indice, int pagina) {
+        pedir(administrador, indice, pagina, false, null, alvo, nome, limite, true);
     }
 
     private void pedir(Player jogador, int indice, int pagina, boolean modoExclusao, Home casa,
-                       UUID alvo, boolean admin) {
+                       UUID alvo, String alvoNome, int alvoLimite, boolean admin) {
         UUID uuid = jogador.getUniqueId();
-        pedidos.put(uuid, new Pedido(indice, pagina, modoExclusao, casa, alvo, admin));
+        pedidos.put(uuid, new Pedido(indice, pagina, modoExclusao, casa, alvo,
+                alvoNome, alvoLimite, admin));
         jogador.closeInventory();
         Configuracao config = plugin.getConfiguracao();
         if (casa == null) {
@@ -109,26 +115,25 @@ public class GerenciadorNomes {
     }
 
     private void criarAdmin(Player administrador, Pedido pedido, String nome, Configuracao config) {
-        Player alvo = pedido.alvo == null ? null : Bukkit.getPlayer(pedido.alvo);
-        if (alvo == null || !alvo.isOnline()) {
+        UUID uuid = pedido.alvo;
+        if (uuid == null) {
             erro(administrador, pedido, "jogador-inexistente");
             return;
         }
-        UUID uuid = alvo.getUniqueId();
         if (plugin.getHomes().buscar(uuid, nome) != null) {
             erro(administrador, pedido, "nome-duplicado", "%nome%", nome);
             return;
         }
         if (plugin.getHomes().buscar(uuid, pedido.indice) != null) {
             erro(administrador, pedido, "limite-atingido",
-                    "%limite%", String.valueOf(plugin.getLimites().obter(alvo)));
+                    "%limite%", String.valueOf(pedido.alvoLimite));
             return;
         }
         Home casa = new Home(nome, pedido.indice, administrador.getLocation());
         plugin.getHomes().definir(uuid, casa);
         plugin.getEssentials().sincronizarDefinir(uuid, nome, casa.getLocal());
         config.enviar(administrador, "admin-home-definida",
-                "%nome%", nome, "%jogador%", alvo.getName());
+                "%nome%", nome, "%jogador%", pedido.alvoNome);
         sucesso(administrador, pedido);
     }
 
@@ -171,11 +176,11 @@ public class GerenciadorNomes {
     }
 
     private boolean voltarAdmin(Player administrador, Pedido pedido) {
-        Player alvo = pedido.alvo == null ? null : Bukkit.getPlayer(pedido.alvo);
-        if (alvo == null || !alvo.isOnline()) {
+        if (pedido.alvo == null) {
             return false;
         }
-        new MenuAdminHomes(plugin, administrador, alvo, pedido.pagina).abrir();
+        new MenuAdminHomes(plugin, administrador, pedido.alvo, pedido.alvoNome,
+                pedido.alvoLimite, pedido.pagina).abrir();
         return true;
     }
 }

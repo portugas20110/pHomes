@@ -181,6 +181,7 @@ mensagens:
   bonus-removido: '&c&lCASAS REMOVIDAS &8• &f%jogador% &7agora tem &f%limite% &7casas.'
   bonus-adicionado-offline: '&a&lCASAS ADICIONADAS &8• &f%jogador% &7recebeu &f%quantidade% &7casas extras (bonus: &f%bonus%&7).'
   bonus-removido-offline: '&c&lCASAS REMOVIDAS &8• &f%jogador% &7perdeu &f%quantidade% &7casas extras (bonus: &f%bonus%&7).'
+  admin-painel: '&a&lPAINEL ADMIN &8• &f%jogador% &7• &f%quantidade% &7casas de &f%limite%&7.'
   admin-home-definida: '&a&lCASA CRIADA &8• &f%nome% &7para &f%jogador%&7.'
   admin-home-deletada: '&c&lCASA DELETADA &8• &f%nome% &7de &f%jogador%&7.'
   jogador-inexistente: '&cJogador não encontrado ou offline.'
