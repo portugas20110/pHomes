@@ -182,6 +182,9 @@ mensagens:
   bonus-adicionado-offline: '&a&lCASAS ADICIONADAS &8• &f%jogador% &7recebeu &f%quantidade% &7casas extras (bonus: &f%bonus%&7).'
   bonus-removido-offline: '&c&lCASAS REMOVIDAS &8• &f%jogador% &7perdeu &f%quantidade% &7casas extras (bonus: &f%bonus%&7).'
   admin-painel: '&a&lPAINEL ADMIN &8• &f%jogador% &7• &f%quantidade% &7casas de &f%limite%&7.'
+  homes-resetadas: '&a&lHOMES RESETADAS &8• &f%quantidade% &7casas de &f%jogador% &7removidas.'
+  homes-resetadas-todos: '&a&lRESET TOTAL &8• &f%quantidade% &7casas de &f%jogadores% &7jogadores removidas.'
+  homes-resetar-vazio: '&7Nenhuma casa encontrada para &f%jogador%&7.'
   admin-home-definida: '&a&lCASA CRIADA &8• &f%nome% &7para &f%jogador%&7.'
   admin-home-deletada: '&c&lCASA DELETADA &8• &f%nome% &7de &f%jogador%&7.'
   jogador-inexistente: '&cJogador não encontrado ou offline.'
@@ -210,6 +213,8 @@ mensagens:
     - '&8pHomes &7• &f/phomes admin <nick> &8- abre o painel de casas do jogador'
     - '&8pHomes &7• &f/phomes adicionar [jogador] <qtd> &8- adiciona casas extras'
     - '&8pHomes &7• &f/phomes remover [jogador] <qtd> &8- remove casas extras'
+    - '&8pHomes &7• &f/phomes resetar <nick> &8- apaga todas as casas do jogador'
+    - '&8pHomes &7• &f/phomes resetar todos &8- apaga as casas de todos os jogadores'
   ajuda:
     - '&lCASAS &7&fVocê tem uma nova casa!'
     - '&lCASAS &7&fTeleportando para sua casa!'

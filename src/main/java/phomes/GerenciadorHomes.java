@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 
 public class GerenciadorHomes {
@@ -160,6 +162,39 @@ public class GerenciadorHomes {
             total += lista.size();
         }
         return total;
+    }
+
+    public int removerTodos(UUID uuid) {
+        List<Home> lista = casas(uuid);
+        int quantidade = lista.size();
+        lista.clear();
+        salvar();
+        return quantidade;
+    }
+
+    public Set<UUID> uuidsComCasas() {
+        Set<UUID> uuids = new HashSet<>();
+        for (Map.Entry<UUID, List<Home>> entrada : casas.entrySet()) {
+            if (!entrada.getValue().isEmpty()) {
+                uuids.add(entrada.getKey());
+            }
+        }
+        return uuids;
+    }
+
+    public int[] limparTodos() {
+        int jogadores = 0;
+        int total = 0;
+        for (List<Home> lista : casas.values()) {
+            if (lista.isEmpty()) {
+                continue;
+            }
+            jogadores++;
+            total += lista.size();
+            lista.clear();
+        }
+        salvar();
+        return new int[]{jogadores, total};
     }
 
     public void recarregar() {
