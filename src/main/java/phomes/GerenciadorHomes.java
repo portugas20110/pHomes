@@ -165,9 +165,8 @@ public class GerenciadorHomes {
     }
 
     public int removerTodos(UUID uuid) {
-        List<Home> lista = casas(uuid);
-        int quantidade = lista.size();
-        lista.clear();
+        List<Home> lista = casas.remove(uuid);
+        int quantidade = lista == null ? 0 : lista.size();
         salvar();
         return quantidade;
     }
@@ -185,14 +184,16 @@ public class GerenciadorHomes {
     public int[] limparTodos() {
         int jogadores = 0;
         int total = 0;
-        for (List<Home> lista : casas.values()) {
+        for (Map.Entry<UUID, List<Home>> entrada : casas.entrySet()) {
+            List<Home> lista = entrada.getValue();
             if (lista.isEmpty()) {
                 continue;
             }
             jogadores++;
             total += lista.size();
-            lista.clear();
         }
+
+        casas.clear();
         salvar();
         return new int[]{jogadores, total};
     }
