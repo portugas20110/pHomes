@@ -6,9 +6,13 @@ import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +24,7 @@ public class Configuracao {
 
     private final JavaPlugin plugin;
     private FileConfiguration config;
+    private FileConfiguration padrao;
 
     public Configuracao(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -65,11 +70,33 @@ public class Configuracao {
         }
     }
 
+    private FileConfiguration padrao() {
+        if (padrao != null) {
+            return padrao;
+        }
+        InputStream fluxo = plugin != null
+                ? plugin.getResource("config.yml")
+                : Configuracao.class.getClassLoader().getResourceAsStream("config.yml");
+        if (fluxo == null) {
+            padrao = new YamlConfiguration();
+            return padrao;
+        }
+        try (InputStreamReader leitor = new InputStreamReader(fluxo, StandardCharsets.UTF_8)) {
+            padrao = YamlConfiguration.loadConfiguration(leitor);
+        } catch (Exception erro) {
+            padrao = new YamlConfiguration();
+        }
+        return padrao;
+    }
+
     public String texto(String caminho, String... pares) {
         if (config == null) {
             return "";
         }
         String raw = config.getString(caminho, "");
+        if (raw == null || raw.isEmpty()) {
+            raw = padrao().getString(caminho, "");
+        }
 
         String protegido = Texto.protegerUrls(raw);
 
@@ -112,8 +139,12 @@ public class Configuracao {
     }
 
     public List<String> lista(String caminho, String... pares) {
+        List<String> linhas = config.getStringList(caminho);
+        if (linhas.isEmpty()) {
+            linhas = padrao().getStringList(caminho);
+        }
         List<String> resultado = new ArrayList<>();
-        for (String linha : config.getStringList(caminho)) {
+        for (String linha : linhas) {
             resultado.add(Texto.substituir(linha, pares));
         }
         return resultado;

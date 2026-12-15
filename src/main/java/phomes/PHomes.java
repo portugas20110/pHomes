@@ -35,7 +35,7 @@ public class PHomes extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new OuvinteJogador(this), this);
         Bukkit.getPluginManager().registerEvents(new OuvinteTeleporte(this), this);
         Bukkit.getPluginManager().registerEvents(new OuvinteChat(this), this);
-        for (String nome : List.of("home", "sethome", "delhome", "homes", "phomes", "homelimite")) {
+        for (String nome : List.of("home", "sethome", "delhome", "homes")) {
             PluginCommand comandoPlugin = getCommand(nome);
             if (comandoPlugin != null) {
                 comandoPlugin.setExecutor(comando);

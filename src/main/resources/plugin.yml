@@ -27,21 +27,14 @@ commands:
       - deletehome
     usage: /delhome [nome]
   homes:
-    description: Abre o painel de casas.
+    description: Painel de casas e comandos administrativos.
     aliases:
       - casalist
-    usage: /homes
-  phomes:
-    description: Comandos administrativos do pHomes.
-    aliases:
+      - phomes
       - phomesadmin
-    usage: /phomes recarregar
-  homelimite:
-    description: Adiciona casas extras a um jogador (usado pela loja).
-    aliases:
+      - homelimite
       - homelimit
-    usage: /homelimite <jogador> <quantidade>
-    permission: phomes.admin
+    usage: /homes [pagina|recarregar|importar|abrir|admin|adicionar|remover|resetar|ajuda]
 permissions:
   phomes.use:
     description: Permite usar o painel de casas.

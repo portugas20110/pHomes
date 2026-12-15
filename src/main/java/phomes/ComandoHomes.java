@@ -26,43 +26,60 @@ public class ComandoHomes implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        return executar(sender, command.getName().toLowerCase(Locale.ROOT), args);
+        return executar(sender, command.getName().toLowerCase(Locale.ROOT),
+                label.toLowerCase(Locale.ROOT), args);
     }
 
     public boolean executar(CommandSender sender, String comando, String[] args) {
-        if (!(sender instanceof Player)) {
-            if (comando.equals("homelimite") && sender.hasPermission("phomes.admin")) {
-                executarHomelimite(sender, args);
+        return executar(sender, comando, comando, args);
+    }
+
+    public boolean executar(CommandSender sender, String comando, String label, String[] args) {
+        Configuracao config = plugin.getConfiguracao();
+        boolean loja = comando.equals("homelimite") || comando.equals("homelimit")
+                || label.equals("homelimite") || label.equals("homelimit");
+        if (loja) {
+            if (!sender.hasPermission("phomes.admin")) {
+                config.enviar(sender, "sem-permissao");
                 return true;
             }
-            if ((comando.equals("phomes") || comando.equals("phomesadmin"))
-                    && args.length > 0
-                    && (args[0].equalsIgnoreCase("adicionar") || args[0].equalsIgnoreCase("remover")
-                        || args[0].equalsIgnoreCase("resetar"))
-                    && sender.hasPermission("phomes.admin")) {
-                if (args[0].equalsIgnoreCase("resetar")) {
-                    resetar(sender, args);
-                } else {
-                    alterarBonus(sender, args, args[0].equalsIgnoreCase("remover"));
-                }
-                return true;
-            }
-            plugin.getConfiguracao().enviar(sender, "jogador");
+            executarHomelimite(sender, args);
             return true;
         }
+
+        boolean administrador = sender.hasPermission("phomes.admin");
+        if (!(sender instanceof Player)) {
+            if (administrador && args.length > 0) {
+                String sub = args[0].toLowerCase(Locale.ROOT);
+                switch (sub) {
+                    case "recarregar":
+                        plugin.recarregar();
+                        config.enviar(sender, "recarregado");
+                        return true;
+                    case "adicionar":
+                    case "remover":
+                        alterarBonus(sender, args, sub.equals("remover"));
+                        return true;
+                    case "resetar":
+                        resetar(sender, args);
+                        return true;
+                    default:
+                        break;
+                }
+            }
+            config.enviar(sender, "jogador");
+            return true;
+        }
+
         Player jogador = (Player) sender;
-        if (!jogador.hasPermission("phomes.use")) {
-            plugin.getConfiguracao().enviar(jogador, "sem-permissao");
+        if (!jogador.hasPermission("phomes.use") && !administrador) {
+            config.enviar(jogador, "sem-permissao");
             return true;
         }
         switch (comando) {
             case "home":
             case "casa":
                 ir(jogador, args);
-                break;
-            case "homes":
-            case "casalist":
-                abrir(jogador, args);
                 break;
             case "sethome":
             case "setcasa":
@@ -73,19 +90,51 @@ public class ComandoHomes implements CommandExecutor, TabCompleter {
             case "deletehome":
                 remover(jogador, args);
                 break;
+            case "homes":
+            case "casalist":
             case "phomes":
             case "phomesadmin":
-                administrar(jogador, args);
-                break;
-            case "homelimite":
-            case "homelimit":
-                executarHomelimite(jogador, args);
+                homes(jogador, args, label.equals("phomes") || label.equals("phomesadmin")
+                        || comando.equals("phomes") || comando.equals("phomesadmin"));
                 break;
             default:
                 ajuda(jogador);
                 break;
         }
         return true;
+    }
+
+    private void homes(Player jogador, String[] args, boolean administrador) {
+        if (args.length == 0) {
+            new MenuHomes(plugin, jogador).abrir();
+            return;
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "ajuda":
+                if (administrador) {
+                    ajudaAdmin(jogador);
+                } else {
+                    ajuda(jogador);
+                }
+                return;
+            case "recarregar":
+            case "importar":
+            case "abrir":
+            case "admin":
+            case "adicionar":
+            case "remover":
+            case "resetar":
+                administrar(jogador, args);
+                return;
+            default:
+                Integer pagina = indice(sub);
+                if (pagina != null) {
+                    abrir(jogador, args);
+                } else {
+                    ajuda(jogador);
+                }
+        }
     }
 
     private void ir(Player jogador, String[] args) {
@@ -399,7 +448,22 @@ public class ComandoHomes implements CommandExecutor, TabCompleter {
         }
         Player jogador = (Player) sender;
         String nomeComando = command.getName().toLowerCase(Locale.ROOT);
+        String label = alias.toLowerCase(Locale.ROOT);
         String filtro = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
+
+        boolean loja = label.equals("homelimite") || label.equals("homelimit");
+        if (loja) {
+            if (!jogador.hasPermission("phomes.admin")) {
+                return sugestoes;
+            }
+            if (args.length == 1) {
+                adicionarNicks(sugestoes, filtro);
+            } else if (args.length == 2) {
+                adicionarNumeros(sugestoes, Math.max(30, plugin.getConfiguracao().limiteMaximo()), filtro);
+            }
+            return sugestoes;
+        }
+
         if (nomeComando.equals("home") || nomeComando.equals("casa")
                 || nomeComando.equals("delhome") || nomeComando.equals("delcasa")
                 || nomeComando.equals("deletehome")) {
@@ -409,46 +473,68 @@ public class ComandoHomes implements CommandExecutor, TabCompleter {
                 }
             }
             adicionarNumeros(sugestoes, plugin.getLimites().obter(jogador), filtro);
-        } else if (nomeComando.equals("homes") || nomeComando.equals("casalist")) {
-            int paginas = Math.max(1, (plugin.getConfiguracao().limiteMaximo() + 9) / 10);
-            adicionarNumeros(sugestoes, paginas, filtro);
-        } else if (nomeComando.equals("phomes") || nomeComando.equals("phomesadmin")) {
-            if (args.length <= 1) {
-                for (String opcao : List.of("recarregar", "importar", "abrir", "admin", "adicionar", "remover", "resetar", "ajuda")) {
-                    if (opcao.startsWith(filtro)) {
-                        sugestoes.add(opcao);
+            return sugestoes;
+        }
+
+        if (nomeComando.equals("homes") || nomeComando.equals("casalist")
+                || nomeComando.equals("phomes") || nomeComando.equals("phomesadmin")) {
+            boolean admin = jogador.hasPermission("phomes.admin");
+            if (args.length == 1) {
+                if (admin) {
+                    for (String opcao : List.of("recarregar", "importar", "abrir", "admin",
+                            "adicionar", "remover", "resetar", "ajuda")) {
+                        if (opcao.startsWith(filtro)) {
+                            sugestoes.add(opcao);
+                        }
                     }
                 }
-            } else {
-                String sub = args[0].toLowerCase(Locale.ROOT);
-                if (sub.equals("adicionar") || sub.equals("remover") || sub.equals("admin")
-                        || sub.equals("resetar")) {
+                int paginas = Math.max(1, (plugin.getConfiguracao().limiteMaximo() + 9) / 10);
+                adicionarNumeros(sugestoes, paginas, filtro);
+                return sugestoes;
+            }
+            if (!admin) {
+                return sugestoes;
+            }
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            switch (sub) {
+                case "adicionar":
+                case "remover":
                     if (args.length == 2) {
-                        if (sub.equals("resetar") && "todos".startsWith(filtro)) {
-                            sugestoes.add("todos");
-                        }
-                        for (Player online : plugin.getServer().getOnlinePlayers()) {
-                            if (online.getName().toLowerCase(Locale.ROOT).startsWith(filtro)) {
-                                sugestoes.add(online.getName());
-                            }
-                        }
-                    } else if (args.length == 3 && !sub.equals("admin") && !sub.equals("resetar")) {
+                        adicionarNicks(sugestoes, filtro);
+                    } else if (args.length == 3) {
                         adicionarNumeros(sugestoes, Math.max(30, plugin.getConfiguracao().limiteMaximo()), filtro);
                     }
-                }
-            }
-        } else if (nomeComando.equals("homelimite") || nomeComando.equals("homelimit")) {
-            if (args.length == 1) {
-                for (Player online : plugin.getServer().getOnlinePlayers()) {
-                    if (online.getName().toLowerCase(Locale.ROOT).startsWith(filtro)) {
-                        sugestoes.add(online.getName());
+                    break;
+                case "admin":
+                    if (args.length == 2) {
+                        adicionarNicks(sugestoes, filtro);
                     }
-                }
-            } else if (args.length == 2) {
-                adicionarNumeros(sugestoes, Math.max(30, plugin.getConfiguracao().limiteMaximo()), filtro);
+                    break;
+                case "resetar":
+                    if (args.length == 2) {
+                        if ("todos".startsWith(filtro)) {
+                            sugestoes.add("todos");
+                        }
+                        adicionarNicks(sugestoes, filtro);
+                    }
+                    break;
+                default:
+                    break;
             }
         }
         return sugestoes;
+    }
+
+    private void adicionarNicks(List<String> sugestoes, String filtro) {
+        Collection<? extends Player> jogadores = plugin.getServer().getOnlinePlayers();
+        if (jogadores == null) {
+            return;
+        }
+        for (Player online : jogadores) {
+            if (online.getName().toLowerCase(Locale.ROOT).startsWith(filtro)) {
+                sugestoes.add(online.getName());
+            }
+        }
     }
 
     private void adicionarNumeros(List<String> sugestoes, int maximo, String filtro) {

@@ -20,10 +20,14 @@ Sistema de casas com painel gráfico, nomes escolhidos pelo chat, limites por ra
 - Teleporte: contagem de 3s, 2s e 1s na action bar (acima da barra de XP), com som. O jogador precisa ficar parado: mover cancela com aviso vermelho `TELEPORTE CANCELADO!` e som de erro. Girar a câmera e comer são permitidos. No final: título, som e mensagem no chat com o nome da home.
 - Cooldown de 3 segundos entre teleportes (configurável).
 - Link clicável: mensagens de limite abrem a loja automaticamente (`http://`, `https://` e `www.`). O aviso “Are you sure you want to open this link?” é do cliente Minecraft, não do plugin.
-- Aba-completo (TAB): sugere subcomandos, nicks, números de 1 a 30, nomes de homes e páginas.
+- Aba-completo (TAB): para admin/OP sugere todos os subcomandos (`recarregar`, `importar`, `abrir`, `admin`, `adicionar`, `remover`, `resetar`, `ajuda`), nicks e números de 1 a 30. Para jogador normal sugere só as páginas.
 - EssentialsX: importa casas ao entrar/iniciar e sincroniza criação, renomeação e deleção. Comandos nativos podem ser interceptados.
 
-## Comandos para jogadores
+## Comandos
+
+Comando único de gerenciamento: **`/homes`**. Os comandos antigos `/phomes` e `/homelimite` continuam funcionando como alias.
+
+### Jogadores
 
 | Comando | Alias | Uso |
 |---|---|---|
@@ -33,17 +37,21 @@ Sistema de casas com painel gráfico, nomes escolhidos pelo chat, limites por ra
 | `/sethome [nome]` | `/setcasa` | Cria home no local atual |
 | `/delhome [nome]` | `/delcasa`, `/deletehome` | Deleta home; sem nome abre modo exclusão |
 
-## Comandos administrativos — `phomes.admin` (OP por padrão)
+### Administração — `phomes.admin` (OP por padrão)
+
+Todos como subcomandos de `/homes`:
 
 | Comando | Uso |
 |---|---|
-| `/phomes recarregar` | Recarrega o config |
-| `/phomes importar` | Importa casas do EssentialsX |
-| `/phomes abrir` | Abre o painel do próprio admin |
-| `/phomes admin <nick>` | Abre o painel de casas do jogador: criar e deletar homes dele |
-| `/phomes adicionar [jogador] <qtd>` | Adiciona casas extras (aceita jogador offline) |
-| `/phomes remover [jogador] <qtd>` | Remove casas extras |
-| `/homelimite <jogador> <qtd>` | Comando da loja, alias `/homelimit`, funciona pelo console |
+| `/homes recarregar` | Recarrega o config |
+| `/homes importar` | Importa casas do EssentialsX |
+| `/homes abrir` | Abre o painel do próprio admin |
+| `/homes admin <nick>` | Abre o painel de casas do jogador: criar e deletar homes dele |
+| `/homes adicionar [jogador] <qtd>` | Adiciona casas extras (aceita jogador offline) |
+| `/homes remover [jogador] <qtd>` | Remove casas extras |
+| `/homes resetar <nick>` | Apaga todas as casas do jogador |
+| `/homes resetar todos` | Apaga as casas de todos os jogadores que têm home |
+| `/homelimite <jogador> <qtd>` | Alias da loja, funciona pelo console |
 
 ## Permissões
 
