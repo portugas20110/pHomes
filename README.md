@@ -52,6 +52,7 @@ Todos como subcomandos de `/homes`:
 | `/homes resetar <nick>` | Apaga todas as casas do jogador |
 | `/homes resetar todos` | Apaga as casas de todos os jogadores que têm home |
 | `/homelimite <jogador> <qtd>` | Alias da loja, funciona pelo console |
+| `/home dar <nick> <qtd>` | Dá mais casas ao jogador, inclusive offline |
 
 ## Permissões
 

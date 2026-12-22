@@ -215,6 +215,7 @@ mensagens:
     - '&8pHomes &7• &f/homes remover [jogador] <qtd> &8- remove casas extras'
     - '&8pHomes &7• &f/homes resetar <nick> &8- apaga todas as casas do jogador'
     - '&8pHomes &7• &f/homes resetar todos &8- apaga as casas de todos os jogadores'
+    - '&8pHomes &7• &f/home dar <nick> <qtd> &8- dá mais casas ao jogador (offline)'
   ajuda:
     - '&lCASAS &7&fVocê tem uma nova casa!'
     - '&lCASAS &7&fTeleportando para sua casa!'
