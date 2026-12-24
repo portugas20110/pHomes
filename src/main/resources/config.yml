@@ -17,6 +17,7 @@ comandos-protegidos:
   - casa
   - casalist
 painel:
+  fonte: ''
   titulo: '&8[&#FFE510p&fHomes&8] &r'
   admin-titulo: '&8[&#FFE510p&fHomes&8] &r&cADMIN &7• &f%jogador% &8• &7Pagina &f%pagina%&7/&f%total%'
   modo-normal: '&7CASAS'

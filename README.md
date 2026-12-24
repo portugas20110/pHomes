@@ -20,6 +20,7 @@ Sistema de casas com painel gráfico, nomes escolhidos pelo chat, limites por ra
 - Teleporte: contagem de 3s, 2s e 1s na action bar (acima da barra de XP), com som. O jogador precisa ficar parado: mover cancela com aviso vermelho `TELEPORTE CANCELADO!` e som de erro. Girar a câmera e comer são permitidos. No final: título, som e mensagem no chat com o nome da home.
 - Cooldown de 3 segundos entre teleportes (configurável).
 - Link clicável: mensagens de limite abrem a loja automaticamente (`http://`, `https://` e `www.`). O aviso “Are you sure you want to open this link?” é do cliente Minecraft, não do plugin.
+- Glifos/unicode de resource pack: aceita caracteres literais ou escapes `\uE001` / `\U0001F600` no `config.yml`, preservados no nome e lore dos itens. Se o pacote usar um font próprio, defina `painel.fonte` (ex.: `meupack:icones`); vazio usa o font padrão.
 - Aba-completo (TAB): para admin/OP sugere todos os subcomandos (`recarregar`, `importar`, `abrir`, `admin`, `adicionar`, `remover`, `resetar`, `ajuda`), nicks e números de 1 a 30. Para jogador normal sugere só as páginas.
 - EssentialsX: importa casas ao entrar/iniciar e sincroniza criação, renomeação e deleção. Comandos nativos podem ser interceptados.
 
