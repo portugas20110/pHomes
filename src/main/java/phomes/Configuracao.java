@@ -98,7 +98,7 @@ public class Configuracao {
             raw = padrao().getString(caminho, "");
         }
 
-        String protegido = Texto.protegerUrls(raw);
+        String protegido = Texto.protegerUrls(Texto.unicode(raw));
 
         String traduzido = ChatColor.translateAlternateColorCodes('&', protegido);
 
@@ -148,6 +148,10 @@ public class Configuracao {
             resultado.add(Texto.substituir(linha, pares));
         }
         return resultado;
+    }
+
+    public String fonte() {
+        return config.getString("painel.fonte", "");
     }
 
     public Material material(String caminho) {

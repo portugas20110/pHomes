@@ -22,11 +22,13 @@ public final class Itens {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Texto.semItalico(Texto.cor(nome)));
+            PHomes plugin = PHomes.getInstancia();
+            String fonte = plugin == null ? "" : plugin.getConfiguracao().fonte();
+            meta.displayName(Texto.fonte(Texto.semItalico(Texto.cor(nome)), fonte));
             List<Component> linhas = new ArrayList<>();
             if (lore != null) {
                 for (String linha : lore) {
-                    linhas.add(Texto.semItalico(Texto.cor(linha)));
+                    linhas.add(Texto.fonte(Texto.semItalico(Texto.cor(linha)), fonte));
                 }
             }
             if (!linhas.isEmpty()) {
